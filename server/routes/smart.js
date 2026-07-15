@@ -51,6 +51,8 @@ const SCOPES = [
   'patient/ServiceRequest.read',
   'patient/DiagnosticReport.read',
   'patient/Appointment.read',
+  'patient/ImagingStudy.read',
+  'patient/Coverage.read',
 ];
 
 // ---------------------------------------------------------------------------
@@ -133,10 +135,15 @@ router.get('/callback', async (req, res) => {
       codeVerifier: launchState.codeVerifier,
     });
 
-    const { access_token, patient, encounter } = tokens;
+    // `study` is present when launched from the Radiant worklist — Epic injects
+    // the active ImagingStudy ID into the token response automatically.
+    const { access_token, patient, encounter, study } = tokens;
 
     const fhir = new FhirClient({ baseUrl: launchState.iss, accessToken: access_token });
-    const patientResource = patient ? await fhir.patient(patient) : null;
+    const [patientResource, imagingStudyResource] = await Promise.all([
+      patient ? fhir.patient(patient) : null,
+      study   ? fhir.imagingStudy(study) : null,
+    ]);
 
     const sessionId = generateState();
     await store.createSession({
@@ -145,7 +152,9 @@ router.get('/callback', async (req, res) => {
       tokenEndpoint: launchState.tokenEndpoint,
       patientId: patient ?? null,
       encounterId: encounter ?? null,
+      studyId: study ?? null,
       patientResource,
+      imagingStudyResource,
       scope: tokens.scope ?? null,
       tokens,
       ttlMs: SESSION_TTL_MS,
@@ -182,7 +191,9 @@ router.get('/context', async (req, res) => {
   return res.json({
     patientId: ctx.patientId,
     encounterId: ctx.encounterId,
+    studyId: ctx.studyId ?? null,
     patient: ctx.patientResource,
+    imagingStudy: ctx.imagingStudyResource ?? null,
     fhirBaseUrl: ctx.fhirBaseUrl,
     scope: ctx.scope,
   });
