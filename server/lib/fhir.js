@@ -68,6 +68,10 @@ export class FhirClient {
   coverage(patientId) {
     return this._get('Coverage', { patient: patientId });
   }
+  imagingStudy(id) { return this._get(`ImagingStudy/${id}`); }
+  imagingStudies(patientId) {
+    return this._get('ImagingStudy', { patient: patientId, _sort: '-started', _count: 20 });
+  }
 
   // Writes
   create(resourceType, body) { return this._send('POST', resourceType, body); }

@@ -6,6 +6,7 @@ import { biRouter } from './routes/bi.js';
 import { featuresRouter } from './routes/features.js';
 import { principalsRouter } from './routes/principals.js';
 import { suppliesRouter } from './routes/supplies.js';
+import { cdsHooksRouter } from './routes/cds-hooks.js';
 import { migrate, databaseEnabled, closeDb } from './lib/db.js';
 import { storeBackend } from './lib/store.js';
 import { encryptionEnabled } from './lib/crypto.js';
@@ -39,6 +40,7 @@ app.use('/api', biRouter);
 app.use('/api', featuresRouter);
 app.use('/api', principalsRouter);
 app.use('/api', suppliesRouter);
+app.use('/cds-hooks', cdsHooksRouter);
 
 async function start() {
   try {
